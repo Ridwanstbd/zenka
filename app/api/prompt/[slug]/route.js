@@ -41,7 +41,7 @@ export async function POST(request, { params }) {
     } else if (k.jenis === "select" || k.jenis === "pilihan") {
       input[k.id] = k.opsi.some((o) => o.nilai === masuk) ? masuk : awal[k.id];
     } else {
-      input[k.id] = String(masuk ?? "").trim().slice(0, BATAS_KARAKTER);
+      input[k.id] = String(masuk ?? "").trim().slice(0, k.maks || BATAS_KARAKTER);
     }
   }
 
