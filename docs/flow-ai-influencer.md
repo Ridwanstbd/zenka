@@ -293,7 +293,7 @@ Bahan dari visual planner sudah dipotong per 8 detik, jadi jumlah klip mengikuti
 - Dialog semua klip (teks di dalam tanda kutip pada bagian Dialogue) bila disambung sama dengan teks naskah di
   `bahan_influencer` tanpa timestamp dan tanpa arahan dalam kurung siku.
 
-**Disimpan per klip** di `klip_video`, ditambah kolom kerja: `status`, `file_video`, `file_audio`, `frame_terakhir`.
+**Disimpan per klip** di `klip_video`, ditambah kolom kerja: `status`, `file_video`, `file_audio`, `frame_terakhir`, dan `diterapkan_ke_ai` (checklist manual "Sudah diterapkan ke AI", awalnya `false`, diubah lewat `PATCH /influencer-videos/clips/:clipId/applied`). Checklist ini terpisah dari `status` produksi.
 
 ### 3.4 Membuat klip di generator (di luar tool)
 
@@ -304,7 +304,7 @@ Pengguna menyalin `prompt` tiap klip dari tool ke generator, lalu mengunggah has
 | Seedance | selalu gambar karakter final | bila suara sendiri: rekaman audio per klip (`file_audio`) |
 | Flow / Gemini | klip 1 dari gambar karakter final; klip berikutnya dari frame terakhir klip sebelumnya | `frame_terakhir` tiap klip, supaya rantai bisa dilanjutkan bila satu klip dibuat ulang |
 
-Status klip: `belum` → `jadi` atau `ulang`. Klip yang memuat huruf apa pun selain label asli produk ditandai `ulang`.
+Status klip: `belum` → `jadi` atau `ulang`. Klip yang memuat huruf apa pun selain label asli produk ditandai `ulang`. Checklist `diterapkan_ke_ai` dicentang manual di samping tombol Salin untuk menandai prompt klip sudah dipakai ke generator; tidak mengubah `status`.
 
 ### 3.5 Editing dan publikasi
 
@@ -336,7 +336,7 @@ Tabel yang menyimpan file JSON memakai kolom umum yang sama dengan flow video pe
 | `produk_ai` | `produk_id` → produk (sama dengan `riset.produk_id`) | `jenis`, `nama`, `ukuran`, `isi`, `catatan`, `prompt_utama`, `negative_prompt`, `anchor_produk`, `file_foto_asli` (JSON daftar file), `file_sheet` |
 | `pose_karakter` | `karakter_ai_id`, `induk_id` → `pose_karakter`, `produk_ai_id` (bila tahap `pegang`) | `tahap` (`matching`/`outfit`/`pegang`), `nama`, `prompt`, `rasio`, `file_referensi` (Gambar 2: pose atau pakaian), `file_hasil` |
 | `video_influencer` | `konsep_video_id`, `pose_karakter_id`, `produk_ai_id` (opsional) | `generator`, `angle`, `pegang`, `demo`, `suara_sendiri`, `aset_suara`, `ciri_suara`, `jumlah_klip`, `file_video_final`, `file_cover` |
-| `klip_video` | `video_influencer_id` | `urutan`, `label`, `waktu`, `durasi`, `gambar_awal`, `angle`, `prompt`, `status`, `file_video`, `file_audio`, `frame_terakhir` |
+| `klip_video` | `video_influencer_id` | `urutan`, `label`, `waktu`, `durasi`, `gambar_awal`, `angle`, `prompt`, `status`, `diterapkan_ke_ai`, `file_video`, `file_audio`, `frame_terakhir` |
 
 Isian form langkah 3-5 (`pakaian`, `kemiripan`, `bawahan`, `cara`) cukup disimpan di kolom `input` milik
 `pose_karakter`. `klip_video` tidak punya `file_json` sendiri; file-nya disimpan sekali di `video_influencer`.

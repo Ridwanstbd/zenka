@@ -308,7 +308,8 @@ penyusun prompt (`bacaPotongan()`) mengubah key `potongan` menjadi baris `waktu 
       "teks-overlay": "...",
       "prompt-ai": "Tidak Perlu AI"
     },
-    "bahan-influencer": "RASIO VIDEO: 9:16 vertikal penuh (1080x1920), ...\n\n00:00-00:08 ... [Ekspresi: Menghadap kamera, ... | Tangan: ... | Intonasi: ... | Produk: ...]\n00:08-00:16 ..."
+    "bahan-influencer": "RASIO VIDEO: 9:16 vertikal penuh (1080x1920), ...\n\n00:00-00:08 ... [Ekspresi: Menghadap kamera, ... | Tangan: ... | Intonasi: ... | Produk: ...]\n00:08-00:16 ...",
+    "prompt-motion-graphic": "Buatkan video talking head dengan motion graphic.\nSemua transisi dan visual video dibuat mengacu pada video referensi style yang saya lampirkan di chat ini.\nUrutan konten:\nSegmen 1: ...\nSegmen 2: ..."
   }
 }
 ```
@@ -319,6 +320,7 @@ Catatan isi:
 - `link-bukti` berisi `"-"` bila tidak ada link gambar yang terverifikasi.
 - `sumber-visual` salah satu dari: Stok B-Roll, Gambar AI, Tangkapan Layar, Shot Produk, Demo Produk.
 - `bahan-influencer` adalah blok teks utuh, termasuk baris `RASIO VIDEO`, dengan `\n` sebagai pemisah baris.
+- `prompt-motion-graphic` adalah prompt optimasi video talking head + motion graphic dalam SATU string siap tempel ke chat pembuat video: diawali "Buatkan video talking head dengan motion graphic.", mengacu pada video referensi style yang dilampirkan di chat, lalu "Urutan konten:" dan satu baris `Segmen N` per potongan naskah. Komposisi menggabungkan motion graphic dan avatar AI yang berbicara; format portrait, tanpa musik latar, SFX ringan tidak boleh menimpa voiceover karakter. Jumlah segmen wajib sama dengan jumlah potongan naskah; tiap segmen memakai klip, B-roll, dan cover dari visual planner ini.
 
 Tool menurunkan kolom `jenis_aset` tiap B-roll dari `prompt-ai`:
 
@@ -336,10 +338,13 @@ Tool menurunkan kolom `jenis_aset` tiap B-roll dari `prompt-ai`:
   dengan sumber Shot Produk atau Demo Produk.
 - `bahan-influencer` diawali baris `RASIO VIDEO`, jumlah baris bertimestamp sama dengan jumlah potongan, dan
   `Ekspresi` baris pertama diawali `Menghadap kamera`.
+- `prompt-motion-graphic` wajib ada dan tidak kosong, serta memuat penanda `Segmen 1` sampai `Segmen N` berurutan
+  dengan N = jumlah potongan naskah (4/8/12).
 
 **Dipakai oleh:**
 - Influencer video builder: `bahan_influencer` (disalin utuh ke form, lihat bagian 7).
 - Editing: `broll`, `klip[].teks_layar`, `cover`.
+- Pembuatan video talking head + motion graphic: `prompt_motion_graphic` (disalin utuh ke chat pembuat video, dengan video referensi style dilampirkan di chat yang sama).
 
 ---
 
@@ -361,6 +366,8 @@ prompt ditempel manual, urutan di chat menentukan hasilnya.
 Knowledge konsep disusun tool dari data tersimpan, tanpa AI:
 
 ```
+INSTRUKSI UNTUK AI (WAJIB DITAATI): Jadikan seluruh isi pesan ini sebagai knowledge/konteks utama di chat ini. Gunakan Produk, Target & Strategi, Awesome Description, serta Topik terpilih (judul, alasan, bukti) di bawah sebagai sumber kebenaran. Jangan minta saya mengulang data ini; pakai knowledge ini saat menjawab dan saat menyusun caption, naskah, dan visual planner.
+
 HASIL ZENKA RISET
 Produk: {riset.produk}
 {riset.target_strategi}
@@ -368,8 +375,9 @@ Produk: {riset.produk}
 AWESOME DESCRIPTION
 {riset.awesome_description}
 
-IDE TERPILIH
-{konsep_video.kode} {konsep_video.judul}
+TOPIK TERPILIH
+Judul topik: {konsep_video.judul}
+Kode: {konsep_video.kode}
 - Alasan: {konsep_video.alasan}
 - Bukti: {konsep_video.bukti}
 ```
